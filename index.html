@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Do Not Open Until March 6, 9:40 PM</title>
+<style>
+body {
+    background-color: #ffe6f0;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+}
+
+h1 {
+    color: #ff69b4;
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+#timer {
+    font-size: 28px;
+    color: #ff1493;
+    background: #fff0f5;
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+#message {
+    display: none;
+    text-align: center;
+}
+
+#open-button {
+    background-color: #ff69b4;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    text-decoration: none;
+}
+#open-button:hover {
+    background-color: #ff1493;
+}
+</style>
+</head>
+<body>
+
+<h1>Do Not Open Until March 6, 9:40 PM ⏳</h1>
+<div id="timer">Loading timer...</div>
+
+<div id="message">
+  <p>🎉 It’s time! Click below to see your surprise:</p>
+  <a id="open-button" href="https://ashiilyn.my.canva.site/micah17" target="_blank">Open Surprise</a>
+</div>
+
+<script>
+// Set unlock date and time (March 6, 2026, 9:40 PM local time)
+let unlockDate = new Date(2026, 2, 6, 21, 40, 0); // 2 = March, 21:40 = 9:40 PM
+
+// Update timer function
+function updateTimer(now) {
+    let distance = unlockDate.getTime() - now;
+
+    if (distance > 0) {
+        let hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+        let minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+        let seconds = Math.floor((distance % (1000*60)) / 1000);
+        document.getElementById("timer").innerHTML = hours + "h " 
+            + minutes + "m " + seconds + "s left";
+    } else {
+        clearInterval(countdown);
+        document.getElementById("timer").style.display = "none";
+        document.getElementById("message").style.display = "block";
+    }
+}
+
+// Use server UTC time to prevent device clock manipulation
+fetch("https://worldtimeapi.org/api/timezone/Etc/UTC")
+.then(response => response.json())
+.then(data => {
+    let serverTime = new Date(data.utc_datetime).getTime();
+    let localOffset = new Date().getTimezoneOffset() * 60000;
+    serverTime = serverTime - localOffset;
+
+    updateTimer(serverTime);
+
+    countdown = setInterval(() => {
+        serverTime += 1000; // increment 1 second
+        updateTimer(serverTime);
+    }, 1000);
+})
+.catch(err => {
+    console.error("Time API failed, using device time", err);
+    countdown = setInterval(() => {
+        updateTimer(new Date().getTime());
+    }, 1000);
+});
+</script>
+
+</body>
+</html>
